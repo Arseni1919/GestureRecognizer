@@ -370,10 +370,9 @@ function paintDriveHud(pose: HandPose | null): void {
     // colour ramps from soft orange to intense red-orange as the palm nears the edge
     const rgb = `${255}, ${Math.round(190 - 120 * k)}, ${Math.round(110 - 70 * k)}`;
 
-    // dead zone box, rotated into the START frame (forward = index direction at START)
+    // dead zone box (fixed orientation: up = forward)
     octx.save();
     octx.translate(ax, ay);
-    octx.rotate((anchor.roll0 * Math.PI) / 180);
     octx.fillStyle = `rgba(${rgb}, ${0.08 + 0.17 * k})`;
     octx.fillRect(-dzx, -dzy, dzx * 2, dzy * 2);
     octx.strokeStyle = `rgba(${rgb}, ${0.3 + 0.7 * k})`;
@@ -415,7 +414,7 @@ function paintDriveHud(pose: HandPose | null): void {
     octx.moveTo(ax, ay - 18);
     octx.lineTo(ax, ay + 18);
     octx.stroke();
-    // index-finger steering: dashed = index direction at START (no turning) + safe-zone wedge, blue = now, arc = turn
+    // index-finger steering: dashed = index direction when captured (0°) + safe-zone wedge, blue = now, arc = turn
     if (drive) {
       octx.globalAlpha = drive.canTurn ? 1 : 0.25; // turning locked while the palm is outside its square
       const R = 46;

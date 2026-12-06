@@ -66,20 +66,17 @@ const r = run(30, 0), l = run(-30, 0);
 check("steering is symmetric (±30° → same speed)", Math.abs(r.turn + l.turn) < 1, `right ${r.turn.toFixed(1)} · left ${l.turn.toFixed(1)}`);
 check("steering 30° stays inside the rest square (no sideways)", run(30, 0).sideways === 0, `shift ${run(30, 0).shift.toFixed(2)} hands`);
 {
-  // relative: start rotated 20° → that direction is "forward"; rotation and movement are measured in that frame
-  const t = makeAnchor(handPose(makeHand(20, 0)));
-  const r = (20 * Math.PI) / 180, k = 0.15; // move ~1.25 hand widths
-  const at = (dx: number, dy: number, roll = 20) => driveCommand(handPose(makeHand(roll, 0, dx, dy)), { ...t }, J);
+  // angle relative to the captured hand; movement along fixed screen axes, relative to the START position
+  const t = makeAnchor(handPose(makeHand(25, 0)));
+  const at = (dx: number, dy: number, roll = 25) => driveCommand(handPose(makeHand(roll, 0, dx, dy)), { ...t }, J);
   const z = at(0, 0);
-  check("start rotated 20° → no turning (relative)", z.turn === 0 && z.forward === 0 && z.sideways === 0, fmt(z));
-  const tr = at(0, 0, 50);
-  check("…+30° from there → turns like from upright", Math.abs(tr.turn - run(30, 0).turn) < 1, `turn ${tr.turn.toFixed(1)}`);
-  const along = at(Math.sin(r) * k, Math.cos(r) * k); // along the tilted index direction (liftY + = up)
-  check("move along the START index direction → forward only", along.forward > 0.3 && along.sideways === 0, fmt(along));
-  const across = at(Math.cos(r) * k, -Math.sin(r) * k); // perpendicular, to the right
-  check("move across it → sideways only", across.sideways > 0 && across.forward === 0, fmt(across));
-  const straightUp = at(0, k);
-  check("straight up the screen (20° off the axis) → mostly forward, a bit left", straightUp.forward > 0 && straightUp.sideways <= 0, fmt(straightUp));
+  check("captured at 25° → that's 0° (no turning)", z.turn === 0 && z.roll === 0, fmt(z));
+  const tr = at(0, 0, 55);
+  check("…+30° from the captured angle → turns right", tr.turn > 0 && Math.abs(tr.turn - run(30, 0).turn) < 1, fmt(tr));
+  const up = at(0, 0.15);
+  check("palm straight up the screen → forward only (fixed axes)", up.forward > 0.3 && up.sideways === 0, fmt(up));
+  const right = at(0.15, 0);
+  check("palm straight right on screen → sideways only", right.sideways > 0 && right.forward === 0, fmt(right));
 }
 
 // ---- turning the hand over (palm ↔ back) resets the start point

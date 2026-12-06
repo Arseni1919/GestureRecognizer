@@ -32,10 +32,7 @@ export const DEFAULT_JOYSTICK: JoystickConfig = {
 export interface Anchor {
   cx: number;
   cy: number;
-  /**
-   * Index-finger direction at the start (°, 0 = up, + = clockwise). Everything is relative to it:
-   * turning = rotation away from it; forward/back = movement along it; sideways = movement across it.
-   */
+  /** Index-finger direction when the hand was captured (°, 0 = up, + = clockwise) — this is "0" for turning. */
   roll0: number;
   /** Which side of the hand faced the camera at the start (0 = not known yet). Turning the hand over resets the start. */
   facing: 1 | -1 | 0;
@@ -84,16 +81,11 @@ function ramp(v: number, dead: number, full: number): number {
 
 export function driveCommand(pose: HandPose, anchor: Anchor, cfg: JoystickConfig = DEFAULT_JOYSTICK): DriveCommand {
   const palm = { x: pose.cx, y: pose.cy }; // the real palm centre — exactly what's drawn as the dot
-  // movement in the START frame: "forward" = the index direction at START, "right" = 90° clockwise from it
-  const r0 = (anchor.roll0 * Math.PI) / 180;
-  const fwdAxis = { x: Math.sin(r0), y: -Math.cos(r0) }; // image y grows downward
-  const rightAxis = { x: Math.cos(r0), y: Math.sin(r0) };
-  const dx = palm.x - anchor.cx;
-  const dy = palm.y - anchor.cy;
+  // fixed screen orientation: up = forward, right = right
   const w = pose.width || 1e-6;
-  const lift = (dx * fwdAxis.x + dy * fwdAxis.y) / w; // hand widths along the start index direction (+ = forward)
-  const shift = (dx * rightAxis.x + dy * rightAxis.y) / w; // hand widths across it (+ = right)
-  const roll = angleDiff(pose.rollDeg, anchor.roll0); // index-finger rotation since START
+  const lift = (anchor.cy - palm.y) / w; // hand widths above START (+ = forward; image y grows downward)
+  const shift = (palm.x - anchor.cx) / w; // hand widths right of START
+  const roll = angleDiff(pose.rollDeg, anchor.roll0); // rotation since the hand was captured (+ = clockwise)
   const inSquare = Math.abs(lift) < cfg.liftDeadzone && Math.abs(shift) < cfg.shiftDeadzone;
   const rotated = Math.abs(roll) > cfg.rollDeadzone;
   if (anchor.turning) anchor.turning = rotated; // leave turn mode once the finger is back in the safe angle

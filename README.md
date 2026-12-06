@@ -164,6 +164,8 @@ HaGRID photos are full scenes with small hands — webcam close-ups (or a hand c
 - [x] 🐞 Dot left the palm when rotating (it showed a wrist-pivot-compensated point). Fix: measure and draw the **real palm centre**; the 0.6 rest square absorbs the swing of rotations up to ~30°
 - [x] 🔒 Turning only while the palm is **inside its square** (turn in place, then move); rays dim + HUD says "locked" outside
 - [x] 🔁 Turn mode / move mode: rotating past the safe angle from inside the square enters turn mode (held even if the rotation swings the palm out; movement paused); finger back in the safe angle → move mode. Fixes self-locking at ~31°
+- [x] 🧭 Back to **fixed orientation**: square axis-aligned (up = forward), turning measured from straight up (±18° safe zone); START position (palm centre) still relative
+- [x] 🎯 Final mix: **angle relative** (index direction when captured = 0°) · **movement relative to the START position** along **fixed screen axes** (square axis-aligned)
 - [x] 🎯 START and offsets measured at the **palm centre** (was the wrist); steering swing cancelled by rotating the palm offset back around the wrist → 30° steer leaks 0.00 into sideways/forward (tests + E2E)
 - [x] ☝️ **Turning from the index finger only**, relative to its direction at START (any starting angle = zero); overlay: dashed START ray, blue current ray, arc — tests (incl. relative start) + E2E: ±25° → −20 / +19 °/s
 - [x] 🔁 More aggressive turning: dead zone 10° → **6°**, full turn rate at 45° → **20°** of index rotation
