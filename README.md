@@ -160,16 +160,20 @@ HaGRID photos are full scenes with small hands — webcam close-ups (or a hand c
 - [x] 🎚️ More sensitive around START: dead zone 0.5 → **0.25** hand-widths, full speed at 2 → **1** hand-width (up/down and left/right)
 - [x] Rest box around START enlarged: dead zone 0.25 → **0.4** hand-widths (full speed still at 1 hand-width)
 - [x] Rest box enlarged again: **0.6** hand-widths (full speed at 1.3)
+- [x] Rest square slightly smaller: **0.5** hand-widths (full speed still at 1.3)
+- [x] Faster ramp: full speed at **0.9** hand-widths (was 1.3) — max speed only 0.4 hand-widths past the square edge (0.7 tried, too abrupt, reverted)
 - [x] 🔴 Live palm dot relative to START; dot + square get more intense toward the square's edge, ring when outside (= moving)
 - [x] 🐞 Dot left the palm when rotating (it showed a wrist-pivot-compensated point). Fix: measure and draw the **real palm centre**; the 0.6 rest square absorbs the swing of rotations up to ~30°
 - [x] 🔒 Turning only while the palm is **inside its square** (turn in place, then move); rays dim + HUD says "locked" outside
 - [x] 🔁 Turn mode / move mode: rotating past the safe angle from inside the square enters turn mode (held even if the rotation swings the palm out; movement paused); finger back in the safe angle → move mode. Fixes self-locking at ~31°
 - [x] 🧭 Back to **fixed orientation**: square axis-aligned (up = forward), turning measured from straight up (±18° safe zone); START position (palm centre) still relative
 - [x] 🎯 Final mix: **angle relative** (index direction when captured = 0°) · **movement relative to the START position** along **fixed screen axes** (square axis-aligned)
+- [x] ⚡ Power split: **✌️ = power off**, **🤘 rock sign = power on** (each held 0.3 s, 1 s cooldown; repeating the current state is a no-op)
+- [x] 🎥 Robot view is a **third-person chase camera**: 1.6 m behind, 0.8 m above, looking ahead, turning with the robot (eased); tune `CAM` in `src/robot.ts`
 - [x] 🎯 START and offsets measured at the **palm centre** (was the wrist); steering swing cancelled by rotating the palm offset back around the wrist → 30° steer leaks 0.00 into sideways/forward (tests + E2E)
 - [x] ☝️ **Turning from the index finger only**, relative to its direction at START (any starting angle = zero); overlay: dashed START ray, blue current ray, arc — tests (incl. relative start) + E2E: ±25° → −20 / +19 °/s
 - [x] 🔁 More aggressive turning: dead zone 10° → **6°**, full turn rate at 45° → **20°** of index rotation
-- [x] 🛡️ Safe zone **±18°** (was ±10°; full turn at 35°), drawn as a shaded wedge
+- [x] 🛡️ Safe zone **±35°** (×1.5; full turn at 51°), drawn as a shaded wedge. Turn-start check ignores the palm swing caused by the rotation itself (wrist pivot), so large safe angles still work with the 0.5 square (guarded by a test); dot and movement still use the real palm
 - [x] ↩️ Removed the relative START angle for turning: index **straight up = no turning** (absolute); START angle kept only to cancel the palm swing
 - [x] 🧭 **Relative frame is back, for everything**: index direction at START = "forward"; turning = rotation from it; forward/back = movement along it; sideways = across it; rest box + safe wedge drawn rotated
 - [ ] 🧪 Your live test (tune dead zones / max speeds)

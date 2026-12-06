@@ -46,14 +46,14 @@ around the palm (`?debug` → anchor) to simulate steering. Measure timings in-p
 - `landmarkScorer.ts`, `ollamaScorer.ts`, `mockScorer.ts` — alternative scorers (Ollama d1 / mock).
 
 ## Current control scheme (gestures.json)
-- 🖐️ open hand = **drive** · ✊ fist = stop + clear START · ✌️ (held `robot.powerHoldMs` = 300 ms) = power toggle,
+- 🖐️ open hand = **drive** · ✊ fist = stop + clear START · ✌️ = power **off**, 🤘 = power **on** (held `robot.powerHoldMs` = 300 ms),
   1 s cooldown · ∅ no hand = stop (START cleared after `resetAfterMs` = 400 ms).
 - Open hand sets **START at the palm centre** (palm dot drawn there; dot/square intensify toward the square edge).
 - **Movement**: palm offset from START along **fixed screen axes** (up = forward, down = backward, left/right =
-  sideways), in hand widths; rest square `lift/shiftDeadzone` 0.6, full at 1.3.
+  sideways), in hand widths; rest square `lift/shiftDeadzone` 0.5, full at 0.9 (0.7 felt too abrupt).
 - **Turning**: index-finger angle **relative to its direction when the hand was captured** (that = 0°); safe zone
-  `rollDeadzone` 18°, full at `rollFull` 35°, `maxTurn` 45°/s.
-- **Turn mode / move mode**: turning starts only when the palm is inside its square; held while rotated (even if the
+  `rollDeadzone` 35°, full at `rollFull` 51°. The turn-start "inside the square" check undoes the wrist-pivot swing of the rotation (otherwise ≥24° made turning impossible); a test with the real gestures.json guards this, `maxTurn` 45°/s.
+- **Turn mode / move mode**: turning starts only when the palm is inside its square (a larger turn circle was tried and reverted); held while rotated (even if the
   rotation swings the palm out); movement paused while turning; rotating while outside the square is ignored.
 - Turning the hand over (palm ↔ back, 3 consecutive frames, ignored edge-on) re-sets START.
 - The user rejected: tilt-forward/back for speed (replaced by raise/lower), absolute (vertical) turning angle,

@@ -6,6 +6,8 @@ const MARKER_TILE = 24;
 const UPPER = 0.15; // upper leg length (m)
 const LOWER = 0.15; // lower leg length (m)
 const HIP_Y = 0.27; // hip height when standing
+/** Third-person camera: metres behind / above the robot, look-ahead distance, heading follow time (s). */
+const CAM = { back: 1.6, up: 0.8, ahead: 0.9, headingEase: 0.35 };
 
 /**
  * A small quadruped robot on an endless grid floor.
@@ -50,7 +52,7 @@ export class RobotView {
     this.buildRobot();
     this.scene.add(this.robot);
 
-    this.camera.position.set(0, 2.1, 3.1);
+    this.camera.position.set(0, CAM.up, CAM.back);
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
     requestAnimationFrame((t) => this.tick(t));
@@ -143,6 +145,7 @@ export class RobotView {
   }
   private sun!: THREE.DirectionalLight;
   private markers: THREE.Mesh[] = [];
+  private camHeading = 0; // chase camera's heading, eased toward the robot's
   private visor!: THREE.MeshStandardMaterial;
   private powered = true;
   private crouch = 0; // 0 = standing, 1 = lying down (powered off)
@@ -249,11 +252,14 @@ export class RobotView {
     this.visor.emissiveIntensity = 1.4 * (1 - this.crouch);
     this.visor.color.setRGB(0.49 * (1 - this.crouch) + 0.15 * this.crouch, 0.95 * (1 - this.crouch) + 0.15 * this.crouch, 0.61 * (1 - this.crouch) + 0.17 * this.crouch);
 
-    // camera follows from behind/above with a fixed orientation (screen-relative controls)
+    // third-person chase camera: behind and a little above the robot, turning with its heading (eased)
     const target = this.robot.position;
-    const want = new THREE.Vector3(target.x, 2.1, target.z + 3.1);
-    this.camera.position.lerp(want, 1 - Math.exp(-dt / 0.25));
-    this.camera.lookAt(target.x, 0.15, target.z - 0.4);
+    this.camHeading += wrapAngle(this.heading - this.camHeading) * (1 - Math.exp(-dt / CAM.headingEase));
+    const fx = Math.sin(this.camHeading);
+    const fz = -Math.cos(this.camHeading); // robot forward on the ground
+    const want = new THREE.Vector3(target.x - fx * CAM.back, CAM.up, target.z - fz * CAM.back);
+    this.camera.position.lerp(want, 1 - Math.exp(-dt / 0.15));
+    this.camera.lookAt(target.x + fx * CAM.ahead, 0.18, target.z + fz * CAM.ahead);
     const half = MARKER_TILE / 2;
     for (const m of this.markers) {
       m.position.x = target.x + mod(m.position.x - target.x + half, MARKER_TILE) - half;
@@ -269,4 +275,9 @@ export class RobotView {
 
 function mod(a: number, n: number): number {
   return ((a % n) + n) % n;
+}
+
+/** Wrap an angle (radians) to (−π, π] so the camera turns the short way. */
+function wrapAngle(a: number): number {
+  return Math.atan2(Math.sin(a), Math.cos(a));
 }

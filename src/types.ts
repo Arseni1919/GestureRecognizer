@@ -6,8 +6,8 @@ export interface RobotAction {
   turn?: number;
   /** Stop walking and turning. */
   stop?: boolean;
-  /** "toggle" switches the robot off/on (off = lies down and ignores other commands). */
-  power?: "toggle";
+  /** Power: "off" (lies down, ignores other commands), "on", or "toggle". */
+  power?: "toggle" | "on" | "off";
   /** Open-hand joystick: hand pose relative to the start point drives forward / sideways / turn. */
   drive?: boolean;
   /** Clear the joystick start point (the next open hand sets a new one). */

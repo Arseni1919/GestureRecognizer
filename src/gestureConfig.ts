@@ -17,7 +17,7 @@ export interface GestureConfig {
   };
   groups: Record<string, string>;
   /** Robot switches command only when the top gesture's probability ≥ threshold. */
-  robot?: { threshold: number; walkEase?: number; turnEase?: number; /** ignore gestures this long after a power toggle */ cooldownMs?: number; /** ✌️ must be held this long to toggle power */ powerHoldMs?: number; joystick?: Partial<JoystickConfig> };
+  robot?: { threshold: number; walkEase?: number; turnEase?: number; /** ignore gestures this long after a power toggle */ cooldownMs?: number; /** power signs (✌️ off / 🤘 on) must be held this long */ powerHoldMs?: number; joystick?: Partial<JoystickConfig> };
   gestures: Category[];
 }
 

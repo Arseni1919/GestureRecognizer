@@ -66,8 +66,10 @@ function setRobotLabel(emoji: string, text: string, on: boolean): void {
 function commandRobot(c: Category, source: string): void {
   if (!c.action || performance.now() < cooldownUntil) return;
   robotGestureId = c.id;
-  if (c.action.power === "toggle") {
-    robotOn = !robotOn;
+  if (c.action.power) {
+    const next = c.action.power === "toggle" ? !robotOn : c.action.power === "on";
+    if (next === robotOn) return; // already in that state: nothing to do (no cooldown)
+    robotOn = next;
     robot?.setPower(robotOn);
     cooldownUntil = performance.now() + (config.robot?.cooldownMs ?? 1000);
     setRobotLabel(c.emoji, `Power ${robotOn ? "on" : "off"}${source}`, robotOn);
@@ -103,7 +105,8 @@ setInterval(() => {
 let decidedId: string | null = null;
 let anchor: Anchor | null = null; // joystick start point (set when the open hand appears)
 let lostSince: number | null = null; // when the hand disappeared
-let powerSince: number | null = null; // when ✌️ started being shown
+let powerSince: number | null = null; // when the current power sign (✌️ / 🤘) started being shown
+let powerId: string | null = null;
 const flip = new FlipDetector(3);
 let anchorResetAt = -1e9; // last time the start point was re-set by a flip (for the on-screen flash)
 let drive: DriveCommand | null = null;
@@ -138,8 +141,13 @@ function decide(scores: Scores, pose: HandPose | null | undefined): void {
   }
   // power must be held steadily: closing/opening the hand briefly passes through a ✌️-like shape
   const now = performance.now();
-  if (chosen?.action?.power) powerSince ??= now;
-  else powerSince = null;
+  if (chosen?.action?.power) {
+    if (powerId !== chosen.id) powerSince = now; // each power sign must be held on its own
+    powerId = chosen.id;
+  } else {
+    powerSince = null;
+    powerId = null;
+  }
   const powerHeld = powerSince !== null && now - powerSince >= (config.robot?.powerHoldMs ?? 300);
   if (chosen?.action && chosen.id !== robotGestureId && (!chosen.action.power || powerHeld)) commandRobot(chosen, "");
 

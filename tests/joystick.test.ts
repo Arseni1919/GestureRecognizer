@@ -2,6 +2,7 @@
 import { handPose } from "../src/handFeatures";
 import { driveCommand, makeAnchor, FlipDetector, DEFAULT_JOYSTICK as J } from "../src/joystick";
 import type { Pt } from "../src/handTracker";
+import config from "../gestures.json";
 
 /** Upright open hand (y grows downward), rotated by steering roll (in the image plane) and forward tilt (toward camera). */
 function makeHand(rollDeg: number, tiltDeg: number, shiftX = 0, liftY = 0) {
@@ -101,5 +102,20 @@ check("hand seen edge-on → side unknown (0)", edge.facing === 0, `facing ${edg
   const pose = handPose(makeHand(40, 0, 0.05, 0.05));
   const dc = driveCommand(pose, { ...start }, J);
   check("dot = the real palm centre (also when rotated)", dc.px === pose.cx && dc.py === pose.cy, `rotated 40°: dot (${dc.px.toFixed(3)}, ${dc.py.toFixed(3)})`);
+}
+{
+  // with the real gestures.json: rotating (around the wrist) just past the safe angle must still start a turn,
+  // i.e. the palm swing at that angle stays inside the rest square
+  const C = { ...J, ...config.robot.joystick };
+  const a = makeAnchor(handPose(makeHand(0, 0)));
+  const d = driveCommand(handPose(makeHand(C.rollDeadzone + 2, 0)), { ...a }, C);
+  check(`real config: rotate to ${C.rollDeadzone + 2}° from START → turn mode starts`, d.turning && d.turn > 0, fmt(d) + ` | square ±${C.shiftDeadzone}`);
+  // same rotation but pivoting at the palm: shift the rotated hand so its palm centre is back at START
+  const rotated = makeHand(C.rollDeadzone + 2, 0);
+  const pc = handPose(rotated);
+  const dx = a.cx - pc.cx, dy = a.cy - pc.cy;
+  const atPalm = { ...rotated, image: rotated.image.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })) };
+  const d2 = driveCommand(handPose(atPalm), { ...a }, C);
+  check(`real config: same rotation pivoting at the palm → turn mode starts`, d2.turning && d2.turn > 0, fmt(d2));
 }
 process.exit(fail ? 1 : 0);

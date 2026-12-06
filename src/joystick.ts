@@ -86,7 +86,17 @@ export function driveCommand(pose: HandPose, anchor: Anchor, cfg: JoystickConfig
   const lift = (anchor.cy - palm.y) / w; // hand widths above START (+ = forward; image y grows downward)
   const shift = (palm.x - anchor.cx) / w; // hand widths right of START
   const roll = angleDiff(pose.rollDeg, anchor.roll0); // rotation since the hand was captured (+ = clockwise)
-  const inSquare = Math.abs(lift) < cfg.liftDeadzone && Math.abs(shift) < cfg.shiftDeadzone;
+  // For starting a turn, ignore the palm swing caused by the rotation itself. The hand may pivot at the palm
+  // (palm stays put) or at the wrist (palm swings) — accept either: the real palm, or the palm rotated back
+  // around the wrist to the captured angle, inside the square.
+  const back = (-roll * Math.PI) / 180;
+  const vx = palm.x - pose.wx;
+  const vy = palm.y - pose.wy;
+  const sx = pose.wx + vx * Math.cos(back) - vy * Math.sin(back);
+  const sy = pose.wy + vx * Math.sin(back) + vy * Math.cos(back);
+  const inside = (x: number, y: number) =>
+    Math.abs((anchor.cy - y) / w) < cfg.liftDeadzone && Math.abs((x - anchor.cx) / w) < cfg.shiftDeadzone;
+  const inSquare = inside(palm.x, palm.y) || inside(sx, sy);
   const rotated = Math.abs(roll) > cfg.rollDeadzone;
   if (anchor.turning) anchor.turning = rotated; // leave turn mode once the finger is back in the safe angle
   else if (rotated && inSquare) anchor.turning = true; // enter only from inside the square

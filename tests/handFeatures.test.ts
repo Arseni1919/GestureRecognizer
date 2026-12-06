@@ -46,7 +46,9 @@ const signs: [string, Record<string, string>][] = [
   ["drive", { thumb: "folded", index: E + "down", middle: E + "down", ring: E + "down", pinky: E + "down" }], // tilted far forward
   ["fist", { thumb: "folded", index: "curled", middle: "curled", ring: "curled", pinky: "curled" }],
   ["fist", { thumb: E + "up", index: "curled", middle: "curled", ring: "curled", pinky: "curled" }], // thumb out still a fist
-  ["power", { thumb: "folded", index: E + "up", middle: E + "up", ring: "curled", pinky: "curled" }],
+  ["power_off", { thumb: "folded", index: E + "up", middle: E + "up", ring: "curled", pinky: "curled" }],
+  ["power_on", { thumb: "folded", index: E + "up", middle: "curled", ring: "curled", pinky: E + "up" }],
+  ["power_on", { thumb: E + "left", index: E + "up", middle: "curled", ring: "curled", pinky: E + "up" }], // thumb out
   ["(unsure) pointing", { thumb: "folded", index: E + "up", middle: "curled", ring: "curled", pinky: "curled" }],
 ];
 for (const [want, st] of signs) {

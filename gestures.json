@@ -22,19 +22,20 @@
       "maxBackward": 0.6,
       "maxSideways": 0.6,
       "maxTurn": 45,
-      "liftDeadzone": 0.6,
-      "liftFull": 1.3,
-      "rollDeadzone": 18,
-      "rollFull": 35,
-      "shiftDeadzone": 0.6,
-      "shiftFull": 1.3,
+      "liftDeadzone": 0.5,
+      "liftFull": 0.9,
+      "rollDeadzone": 35,
+      "rollFull": 51,
+      "shiftDeadzone": 0.5,
+      "shiftFull": 0.9,
       "resetAfterMs": 400
     }
   },
   "gestures": [
     {"id": "drive", "label": "Open hand · drive", "emoji": "🖐️", "group": "control", "description": "open hand: up/down from start = forward/back, left/right = sideways, steering tilt = turn", "fingers": {"thumb": "any", "index": "extended", "middle": "extended", "ring": "extended", "pinky": "extended"}, "action": {"drive": true}},
     {"id": "fist", "label": "Fist · stop & reset", "emoji": "✊", "group": "control", "description": "closed fist: stop and clear the start point", "fingers": {"thumb": "any", "index": "curled", "middle": "curled", "ring": "curled", "pinky": "curled"}, "action": {"stop": true, "reset": true}},
-    {"id": "power", "label": "Power on/off", "emoji": "✌️", "group": "system", "description": "index and middle fingers extended in a V, other fingers curled", "fingers": {"thumb": "any", "index": "up", "middle": "up", "ring": "curled", "pinky": "curled"}, "action": {"power": "toggle"}},
+    {"id": "power_off", "label": "Power off", "emoji": "✌️", "group": "system", "description": "peace sign: index and middle fingers up in a V, ring and pinky curled", "fingers": {"thumb": "any", "index": "up", "middle": "up", "ring": "curled", "pinky": "curled"}, "action": {"power": "off"}},
+    {"id": "power_on", "label": "Power on", "emoji": "🤘", "group": "system", "description": "rock sign: index and pinky up, middle and ring curled", "fingers": {"thumb": "any", "index": "up", "middle": "curled", "ring": "curled", "pinky": "up"}, "action": {"power": "on"}},
     {"id": "none", "label": "No gesture", "emoji": "∅", "group": "other", "description": "no hand visible", "action": {"stop": true}}
   ]
 }
