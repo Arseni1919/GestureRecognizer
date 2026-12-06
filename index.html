@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gesture Recognizer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✋</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <aside class="panel">
+        <header class="panel-head">
+          <div>
+            <h1>Gestures</h1>
+            <p class="sub" id="scorer-name">scorer: —</p>
+          </div>
+          <div class="stats">
+            <div><span id="stat-fps">0.0</span><small>fps</small></div>
+            <div><span id="stat-lat">—</span><small>ms</small></div>
+          </div>
+        </header>
+
+        <ul id="categories" class="categories"></ul>
+
+        <form id="add-form" class="add-form" autocomplete="off">
+          <div class="add-row">
+            <input id="add-emoji" class="emoji-input" maxlength="4" placeholder="🙂" aria-label="Emoji" />
+            <input id="add-label" placeholder="Add a gesture…" aria-label="Gesture name" />
+            <button type="submit">Add</button>
+          </div>
+          <input id="add-desc" placeholder="How it looks (sent to the model), e.g. fist raised at head height" aria-label="Visual description" />
+        </form>
+      </aside>
+
+      <main class="stage">
+        <div class="video-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay" class="overlay"></canvas>
+          <div id="drive-hud" class="drive-hud" hidden>
+            <div data-g="fwd"><span>▲▼ fwd/back</span><div class="g c"><i></i></div><b></b></div>
+            <div data-g="side"><span>↔ sideways</span><div class="g c"><i></i></div><b></b></div>
+            <div data-g="turn"><span>⟳ turn</span><div class="g c"><i></i></div><b></b></div>
+          </div>
+
+          <div id="cam-msg" class="cam-msg">Requesting camera…</div>
+          <div class="hud">
+            <div id="top-gesture" class="top-gesture">
+              <span class="tg-emoji">·</span><span class="tg-label">waiting</span>
+            </div>
+            <div id="status" class="status"><i class="dot"></i><span>idle</span></div>
+          </div>
+        </div>
+        <section class="hand-wrap" aria-label="Hand points">
+          <div class="hand-head">
+            <span>Hand points</span>
+            <span id="hand-meta" class="hand-meta">no hand</span>
+          </div>
+          <canvas id="hand-canvas"></canvas>
+          <ul id="finger-list" class="finger-list"></ul>
+          <div id="hand-detail" class="hand-detail"></div>
+        </section>
+      </main>
+
+      <div class="bottom">
+      <section class="robot-wrap" id="robot">
+          <div class="hud">
+            <div id="robot-cmd" class="top-gesture">
+              <span class="tg-emoji">🤖</span><span class="tg-label">standing by</span>
+            </div>
+            <div class="status"><span id="robot-speed">0.00 m/s</span></div>
+          </div>
+        </section>
+
+        <section class="vector-wrap" id="vector" aria-label="Command vector">
+          <div class="hand-head vector-head">
+            <span>Command vector</span>
+            <span class="hand-meta">drag to rotate</span>
+          </div>
+          <div id="vector-readout" class="vector-readout"></div>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

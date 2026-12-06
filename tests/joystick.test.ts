@@ -1,0 +1,108 @@
+// Joystick maths on synthetic hands: pose → forward / sideways / turn.
+import { handPose } from "../src/handFeatures";
+import { driveCommand, makeAnchor, FlipDetector, DEFAULT_JOYSTICK as J } from "../src/joystick";
+import type { Pt } from "../src/handTracker";
+
+/** Upright open hand (y grows downward), rotated by steering roll (in the image plane) and forward tilt (toward camera). */
+function makeHand(rollDeg: number, tiltDeg: number, shiftX = 0, liftY = 0) {
+  const base: [number, number][] = [
+    [0, 0], // 0 wrist
+    [-0.03, -0.02], [-0.045, -0.04], [-0.055, -0.06], [-0.065, -0.08], // thumb
+    [-0.03, -0.09], [-0.03, -0.13], [-0.03, -0.155], [-0.03, -0.175], // index
+    [-0.01, -0.095], [-0.01, -0.14], [-0.01, -0.165], [-0.01, -0.185], // middle
+    [0.01, -0.09], [0.01, -0.13], [0.01, -0.155], [0.01, -0.172], // ring
+    [0.03, -0.08], [0.03, -0.11], [0.03, -0.13], [0.03, -0.145], // pinky
+  ];
+  const r = (rollDeg * Math.PI) / 180;
+  const t = (tiltDeg * Math.PI) / 180;
+  const world: Pt[] = base.map(([x, y]) => {
+    const yt = y * Math.cos(t); // tilt: fingers swing toward the camera (z < 0)
+    const z = y * Math.sin(t);
+    return { x: x * Math.cos(r) - yt * Math.sin(r), y: x * Math.sin(r) + yt * Math.cos(r), z };
+  });
+  const image = world.map((p) => ({ x: 0.5 + shiftX + p.x * 2, y: 0.6 - liftY + p.y * 2, z: p.z }));
+  return { image, world, aspect: 1 };
+}
+
+const start = makeAnchor(handPose(makeHand(0, 0)));
+let fail = 0;
+const check = (name: string, cond: boolean, info: string) => { if (!cond) fail++; console.log(`${cond ? "✅" : "❌"} ${name.padEnd(40)} ${info}`); };
+const run = (roll: number, tilt: number, shift = 0, lift = 0) => driveCommand(handPose(makeHand(roll, tilt, shift, lift)), { ...start }, J);
+const fmt = (d: ReturnType<typeof run>) => `fwd ${d.forward.toFixed(2)} · side ${d.sideways.toFixed(2)} · turn ${d.turn.toFixed(0)} | lift ${d.lift.toFixed(2)} roll ${d.roll.toFixed(0)}° shift ${d.shift.toFixed(2)}`;
+
+let d = run(0, 0);       check("upright at start → stand still", d.forward === 0 && d.sideways === 0 && d.turn === 0, fmt(d));
+// knuckle width in the synthetic hand ≈ 0.12 image units → 1 hand width ≈ 0.12
+d = run(0, 0, 0, 0.03);  check("small raise (dead zone) → still", d.forward === 0, fmt(d));
+d = run(0, 0, 0, 0.15);  check("raise ~1.25 hands → partial forward", d.forward > 0.3 && d.forward < J.maxForward, fmt(d));
+d = run(0, 0, 0, 0.30);  check("raise ~2.5 hands → max forward", Math.abs(d.forward - J.maxForward) < 1e-9, fmt(d));
+d = run(0, 0, 0, -0.15); check("lower ~1.25 hands → partial backward", d.forward < -0.1 && d.forward > -J.maxBackward, fmt(d));
+d = run(0, 0, 0, -0.30); check("lower ~2.5 hands → max backward", Math.abs(d.forward + J.maxBackward) < 1e-9, fmt(d));
+d = run(0, 50);          check("tilting the hand no longer moves the robot", d.forward === 0 && d.turn === 0 && d.sideways === 0, fmt(d));
+d = run(30, 0);          check("steer right 30° → turn right", d.turn > 0 && d.forward === 0, fmt(d));
+d = run(-30, 0);         check("steer left 30° → turn left", d.turn < 0, fmt(d));
+d = run(0, 0, 0.12);     check("hand moved right → sideways right", d.sideways > 0 && d.forward === 0, fmt(d));
+d = run(0, 0, -0.12);    check("hand moved left → sideways left", d.sideways < 0, fmt(d));
+d = run(0, 0, 0.02);     check("tiny shift (dead zone) → no sideways", d.sideways === 0, fmt(d));
+d = run(25, 0, 0.1, 0.2); check("moving + rotating → moves, turning locked", d.forward > 0 && d.sideways > 0 && d.turn === 0, fmt(d));
+d = run(25, 0, -0.2, -0.2); check("down-left + rotating → back + left, turning locked", d.forward < 0 && d.sideways < 0 && d.turn === 0, fmt(d));
+d = run(30, 0);          check("inside the square + rotating → turns, no movement", d.turn > 0 && d.turning && d.forward === 0 && d.sideways === 0, fmt(d));
+{
+  // sequence on one anchor: turn in place → rotate further (palm swings out) → keeps turning → back to safe → move
+  const a = { ...start };
+  const step = (roll: number, dx = 0, dy = 0) => driveCommand(handPose(makeHand(roll, 0, dx, dy)), a, J);
+  const s1 = step(25);
+  const s2 = step(40); // palm centre swings outside the square
+  const s3 = step(40, 0, 0.2); // also raised: still turning, movement paused
+  const s4 = step(0, 0, 0.2); // finger back in the safe angle → move mode, forward
+  const s5 = step(30, 0, 0.2); // rotating while outside the square → ignored
+  check("turn mode holds when rotation swings the palm out", s2.turning && s2.turn > 0 && s2.shift > J.shiftDeadzone, fmt(s2));
+  check("…movement paused while turning", s3.turning && s3.forward === 0, fmt(s3));
+  check("finger back to safe angle → movement resumes", !s4.turning && s4.forward > 0 && s4.turn === 0, fmt(s4));
+  check("rotating while palm is outside → no turning", !s5.turning && s5.turn === 0 && s5.forward > 0, fmt(s5));
+  void s1;
+}
+d = run(30, 0);          check("steering doesn't cause forward/back", d.forward === 0, fmt(d));
+const r = run(30, 0), l = run(-30, 0);
+check("steering is symmetric (±30° → same speed)", Math.abs(r.turn + l.turn) < 1, `right ${r.turn.toFixed(1)} · left ${l.turn.toFixed(1)}`);
+check("steering 30° stays inside the rest square (no sideways)", run(30, 0).sideways === 0, `shift ${run(30, 0).shift.toFixed(2)} hands`);
+{
+  // relative: start rotated 20° → that direction is "forward"; rotation and movement are measured in that frame
+  const t = makeAnchor(handPose(makeHand(20, 0)));
+  const r = (20 * Math.PI) / 180, k = 0.15; // move ~1.25 hand widths
+  const at = (dx: number, dy: number, roll = 20) => driveCommand(handPose(makeHand(roll, 0, dx, dy)), { ...t }, J);
+  const z = at(0, 0);
+  check("start rotated 20° → no turning (relative)", z.turn === 0 && z.forward === 0 && z.sideways === 0, fmt(z));
+  const tr = at(0, 0, 50);
+  check("…+30° from there → turns like from upright", Math.abs(tr.turn - run(30, 0).turn) < 1, `turn ${tr.turn.toFixed(1)}`);
+  const along = at(Math.sin(r) * k, Math.cos(r) * k); // along the tilted index direction (liftY + = up)
+  check("move along the START index direction → forward only", along.forward > 0.3 && along.sideways === 0, fmt(along));
+  const across = at(Math.cos(r) * k, -Math.sin(r) * k); // perpendicular, to the right
+  check("move across it → sideways only", across.sideways > 0 && across.forward === 0, fmt(across));
+  const straightUp = at(0, k);
+  check("straight up the screen (20° off the axis) → mostly forward, a bit left", straightUp.forward > 0 && straightUp.sideways <= 0, fmt(straightUp));
+}
+
+// ---- turning the hand over (palm ↔ back) resets the start point
+const flipped = (h: ReturnType<typeof makeHand>) => ({ ...h, image: h.image.map((p) => ({ ...p, x: 1 - p.x })) });
+const front = handPose(makeHand(0, 0)), back = handPose(flipped(makeHand(0, 0)));
+check("front and back report opposite sides", front.facing !== 0 && back.facing === -front.facing, `front ${front.facing} · back ${back.facing}`);
+const edge = handPose(makeHand(0, 88));
+check("hand seen edge-on → side unknown (0)", edge.facing === 0, `facing ${edge.facing}`);
+{
+  const fd = new FlipDetector(3), a = makeAnchor(front);
+  const seq = [back, back].map((p) => fd.update(a, p));
+  check("2 flipped frames → no reset yet", !seq.some(Boolean), seq.join(","));
+  check("3rd flipped frame → reset", fd.update(a, back), "");
+  const fd2 = new FlipDetector(3), a2 = makeAnchor(front);
+  const noisy = [back, front, back, front, edge, back].map((p) => fd2.update(a2, p));
+  check("noisy single frames → never reset", !noisy.some(Boolean), noisy.join(","));
+  const fd3 = new FlipDetector(3), a3 = makeAnchor(front);
+  const tilting = [...Array(10)].map(() => fd3.update(a3, edge));
+  check("edge-on hand (side unknown) → never reset", !tilting.some(Boolean), "");
+}
+{
+  const pose = handPose(makeHand(40, 0, 0.05, 0.05));
+  const dc = driveCommand(pose, { ...start }, J);
+  check("dot = the real palm centre (also when rotated)", dc.px === pose.cx && dc.py === pose.cy, `rotated 40°: dot (${dc.px.toFixed(3)}, ${dc.py.toFixed(3)})`);
+}
+process.exit(fail ? 1 : 0);

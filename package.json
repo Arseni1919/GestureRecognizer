@@ -1,0 +1,22 @@
+{
+  "name": "gesture-recognizer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "postinstall": "node -e \"require('fs').cpSync('node_modules/@mediapipe/tasks-vision/wasm','public/mediapipe-wasm',{recursive:true})\"",
+    "test": "esbuild tests/*.test.ts --bundle --platform=node --format=esm --outdir=node_modules/.tmp/tests --log-level=warning && node node_modules/.tmp/tests/handFeatures.test.js && node node_modules/.tmp/tests/joystick.test.js"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "~5.6.3",
+    "vite": "~5.4.11"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.14",
+    "three": "^0.170.0"
+  }
+}

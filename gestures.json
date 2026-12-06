@@ -1,0 +1,40 @@
+{
+  "model": {
+    "mode": "rules",
+    "handInstructions": "Which hand gesture do these finger states describe?",
+    "state": "A camera frame of a person showing a hand gesture.",
+    "instructions": "Which hand gesture is the person showing?",
+    "mirror": true
+  },
+  "groups": {
+    "control": "🕹️ Control",
+    "system": "⚡ System",
+    "other": "Other"
+  },
+  "robot": {
+    "threshold": 0.6,
+    "walkEase": 0.35,
+    "turnEase": 0.5,
+    "cooldownMs": 1000,
+    "powerHoldMs": 300,
+    "joystick": {
+      "maxForward": 1.4,
+      "maxBackward": 0.6,
+      "maxSideways": 0.6,
+      "maxTurn": 45,
+      "liftDeadzone": 0.6,
+      "liftFull": 1.3,
+      "rollDeadzone": 18,
+      "rollFull": 35,
+      "shiftDeadzone": 0.6,
+      "shiftFull": 1.3,
+      "resetAfterMs": 400
+    }
+  },
+  "gestures": [
+    {"id": "drive", "label": "Open hand · drive", "emoji": "🖐️", "group": "control", "description": "open hand: up/down from start = forward/back, left/right = sideways, steering tilt = turn", "fingers": {"thumb": "any", "index": "extended", "middle": "extended", "ring": "extended", "pinky": "extended"}, "action": {"drive": true}},
+    {"id": "fist", "label": "Fist · stop & reset", "emoji": "✊", "group": "control", "description": "closed fist: stop and clear the start point", "fingers": {"thumb": "any", "index": "curled", "middle": "curled", "ring": "curled", "pinky": "curled"}, "action": {"stop": true, "reset": true}},
+    {"id": "power", "label": "Power on/off", "emoji": "✌️", "group": "system", "description": "index and middle fingers extended in a V, other fingers curled", "fingers": {"thumb": "any", "index": "up", "middle": "up", "ring": "curled", "pinky": "curled"}, "action": {"power": "toggle"}},
+    {"id": "none", "label": "No gesture", "emoji": "∅", "group": "other", "description": "no hand visible", "action": {"stop": true}}
+  ]
+}
