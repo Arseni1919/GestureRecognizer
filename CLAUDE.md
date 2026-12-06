@@ -50,10 +50,11 @@ around the palm (`?debug` → anchor) to simulate steering. Measure timings in-p
   1 s cooldown · ∅ no hand = stop (START cleared after `resetAfterMs` = 400 ms).
 - Open hand sets **START at the palm centre** (palm dot drawn there; dot/square intensify toward the square edge).
 - **Movement**: palm offset from START along **fixed screen axes** (up = forward, down = backward, left/right =
-  sideways), in hand widths; rest square `lift/shiftDeadzone` 0.5, full at 0.9 (0.7 felt too abrupt).
+  sideways), in hand widths; rest square `lift/shiftDeadzone` 0.86 (0.5 → 0.71 → 1.07 → 0.86), full at 1.26 — keep ~0.4 hand-widths of ramp past the edge (0.2 felt too abrupt).
 - **Turning**: index-finger angle **relative to its direction when the hand was captured** (that = 0°); safe zone
   `rollDeadzone` 35°, full at `rollFull` 51°. The turn-start "inside the square" check undoes the wrist-pivot swing of the rotation (otherwise ≥24° made turning impossible); a test with the real gestures.json guards this, `maxTurn` 45°/s.
 - **Turn mode / move mode**: turning starts only when the palm is inside its square (a larger turn circle was tried and reverted); held while rotated (even if the
+- Leaving the square while turning → turning stops, movement takes over immediately ("blocked until back in the square" was tried and removed).
   rotation swings the palm out); movement paused while turning; rotating while outside the square is ignored.
 - Turning the hand over (palm ↔ back, 3 consecutive frames, ignored edge-on) re-sets START.
 - The user rejected: tilt-forward/back for speed (replaced by raise/lower), absolute (vertical) turning angle,

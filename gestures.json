@@ -22,12 +22,12 @@
       "maxBackward": 0.6,
       "maxSideways": 0.6,
       "maxTurn": 45,
-      "liftDeadzone": 0.5,
-      "liftFull": 0.9,
+      "liftDeadzone": 0.86,
+      "liftFull": 1.26,
       "rollDeadzone": 35,
       "rollFull": 51,
-      "shiftDeadzone": 0.5,
-      "shiftFull": 0.9,
+      "shiftDeadzone": 0.86,
+      "shiftFull": 1.26,
       "resetAfterMs": 400
     }
   },

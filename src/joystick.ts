@@ -37,10 +37,12 @@ export interface Anchor {
   /** Which side of the hand faced the camera at the start (0 = not known yet). Turning the hand over resets the start. */
   facing: 1 | -1 | 0;
   /**
-   * Turn mode: entered by rotating past the safe angle while the palm is inside its square; held while the hand
-   * stays rotated (even if the rotation swings the palm out). Movement is paused in turn mode.
+   * Control mode:
+   * - "move": palm offset drives movement; rotating past the safe angle inside the square → "turn"
+   * - "turn": turning in place, movement paused; finger back in the safe angle, or palm leaves the square
+   *           → "move" (turning stops, movement takes over right away)
    */
-  turning: boolean;
+  mode: "move" | "turn";
 }
 
 /** Start point for a newly opened (upright) hand. */
@@ -50,7 +52,7 @@ export function makeAnchor(pose: HandPose): Anchor {
     cy: pose.cy,
     roll0: pose.rollDeg,
     facing: pose.facing,
-    turning: false,
+    mode: "move",
   };
 }
 
@@ -98,9 +100,12 @@ export function driveCommand(pose: HandPose, anchor: Anchor, cfg: JoystickConfig
     Math.abs((anchor.cy - y) / w) < cfg.liftDeadzone && Math.abs((x - anchor.cx) / w) < cfg.shiftDeadzone;
   const inSquare = inside(palm.x, palm.y) || inside(sx, sy);
   const rotated = Math.abs(roll) > cfg.rollDeadzone;
-  if (anchor.turning) anchor.turning = rotated; // leave turn mode once the finger is back in the safe angle
-  else if (rotated && inSquare) anchor.turning = true; // enter only from inside the square
-  const moving = !anchor.turning;
+  if (anchor.mode === "turn") {
+    if (!inSquare || !rotated) anchor.mode = "move"; // left the square, or finger back in the safe angle
+  } else if (rotated && inSquare) {
+    anchor.mode = "turn"; // start turning only from inside the square
+  }
+  const moving = anchor.mode === "move";
   return {
     forward: !moving
       ? 0
@@ -109,14 +114,14 @@ export function driveCommand(pose: HandPose, anchor: Anchor, cfg: JoystickConfig
         : -cfg.maxBackward * ramp(-lift, cfg.liftDeadzone, cfg.liftFull),
     sideways: moving ? Math.sign(shift) * cfg.maxSideways * ramp(Math.abs(shift), cfg.shiftDeadzone, cfg.shiftFull) : 0,
     // turn in place (turn mode), then move — never both
-    turn: anchor.turning ? Math.sign(roll) * cfg.maxTurn * ramp(Math.abs(roll), cfg.rollDeadzone, cfg.rollFull) : 0,
+    turn: anchor.mode === "turn" ? Math.sign(roll) * cfg.maxTurn * ramp(Math.abs(roll), cfg.rollDeadzone, cfg.rollFull) : 0,
     lift,
     roll,
     shift,
     px: palm.x,
     py: palm.y,
-    canTurn: anchor.turning || inSquare,
-    turning: anchor.turning,
+    canTurn: anchor.mode === "turn" || inSquare,
+    turning: anchor.mode === "turn",
   };
 }
 

@@ -48,19 +48,22 @@ d = run(25, 0, 0.1, 0.2); check("moving + rotating → moves, turning locked", d
 d = run(25, 0, -0.2, -0.2); check("down-left + rotating → back + left, turning locked", d.forward < 0 && d.sideways < 0 && d.turn === 0, fmt(d));
 d = run(30, 0);          check("inside the square + rotating → turns, no movement", d.turn > 0 && d.turning && d.forward === 0 && d.sideways === 0, fmt(d));
 {
-  // sequence on one anchor: turn in place → rotate further (palm swings out) → keeps turning → back to safe → move
+  // sequence on one anchor: turn in place → big rotation (palm swings) keeps turning → leave the square while
+  // turning → turning stops and movement takes over immediately
   const a = { ...start };
   const step = (roll: number, dx = 0, dy = 0) => driveCommand(handPose(makeHand(roll, 0, dx, dy)), a, J);
   const s1 = step(25);
-  const s2 = step(40); // palm centre swings outside the square
-  const s3 = step(40, 0, 0.2); // also raised: still turning, movement paused
-  const s4 = step(0, 0, 0.2); // finger back in the safe angle → move mode, forward
-  const s5 = step(30, 0, 0.2); // rotating while outside the square → ignored
-  check("turn mode holds when rotation swings the palm out", s2.turning && s2.turn > 0 && s2.shift > J.shiftDeadzone, fmt(s2));
-  check("…movement paused while turning", s3.turning && s3.forward === 0, fmt(s3));
-  check("finger back to safe angle → movement resumes", !s4.turning && s4.forward > 0 && s4.turn === 0, fmt(s4));
-  check("rotating while palm is outside → no turning", !s5.turning && s5.turn === 0 && s5.forward > 0, fmt(s5));
-  void s1;
+  const s2 = step(40); // rotation swings the real palm out — not "leaving"
+  const s3 = step(40, 0, 0.2); // hand really raised out of the square while turning
+  const s4 = step(0, 0, 0.2); // finger straight, still outside
+  const s5 = step(30, 0, 0.2); // rotating while outside (move mode) → ignored
+  const s6 = step(30, 0, 0); // back in the square, rotated → turns again
+  check("turn in place", s1.turning && s1.turn > 0, fmt(s1));
+  check("rotation's own swing doesn't count as leaving", s2.turning && s2.turn > 0 && s2.shift > J.shiftDeadzone, fmt(s2));
+  check("leave the square while turning → turning stops, moves forward right away", !s3.turning && s3.turn === 0 && s3.forward > 0, fmt(s3));
+  check("finger straight outside → keeps moving", s4.forward > 0 && s4.turn === 0, fmt(s4));
+  check("rotating while outside → no turning", !s5.turning && s5.turn === 0 && s5.forward > 0, fmt(s5));
+  check("back in the square, rotated → turns again", s6.turning && s6.turn > 0, fmt(s6));
 }
 d = run(30, 0);          check("steering doesn't cause forward/back", d.forward === 0, fmt(d));
 const r = run(30, 0), l = run(-30, 0);

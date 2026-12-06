@@ -161,7 +161,7 @@ function decide(scores: Scores, pose: HandPose | null | undefined): void {
     }
     drive = driveCommand(pose, anchor, { ...DEFAULT_JOYSTICK, ...config.robot?.joystick });
     robot?.setVelocity(drive.forward, drive.sideways, drive.turn);
-    setRobotLabel(chosen.emoji, "Drive", true);
+    setRobotLabel(chosen.emoji, drive.turning ? "Turning" : "Drive", true);
   }
   if (params.has("debug")) (window as unknown as { __joy: unknown }).__joy = { anchor, drive }; // for tests
   paintScores(); // row highlight in the same tick

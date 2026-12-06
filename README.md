@@ -162,10 +162,14 @@ HaGRID photos are full scenes with small hands — webcam close-ups (or a hand c
 - [x] Rest box enlarged again: **0.6** hand-widths (full speed at 1.3)
 - [x] Rest square slightly smaller: **0.5** hand-widths (full speed still at 1.3)
 - [x] Faster ramp: full speed at **0.9** hand-widths (was 1.3) — max speed only 0.4 hand-widths past the square edge (0.7 tried, too abrupt, reverted)
+- [x] Rest square area ×2: **±0.71** hand-widths (side ×√2), full speed at **1.1** (same 0.4 ramp past the edge)
+- [x] Rest square sides ×1.5: **±1.07** hand-widths, full speed at **1.47**
+- [x] Rest square sides −20%: **±0.86** hand-widths, full speed at **1.26**
 - [x] 🔴 Live palm dot relative to START; dot + square get more intense toward the square's edge, ring when outside (= moving)
 - [x] 🐞 Dot left the palm when rotating (it showed a wrist-pivot-compensated point). Fix: measure and draw the **real palm centre**; the 0.6 rest square absorbs the swing of rotations up to ~30°
 - [x] 🔒 Turning only while the palm is **inside its square** (turn in place, then move); rays dim + HUD says "locked" outside
 - [x] 🔁 Turn mode / move mode: rotating past the safe angle from inside the square enters turn mode (held even if the rotation swings the palm out; movement paused); finger back in the safe angle → move mode. Fixes self-locking at ~31°
+- [x] 🛑 Leaving the square **while turning** stops the turning and movement takes over immediately (a "blocked until back in the square" variant was tried and removed)
 - [x] 🧭 Back to **fixed orientation**: square axis-aligned (up = forward), turning measured from straight up (±18° safe zone); START position (palm centre) still relative
 - [x] 🎯 Final mix: **angle relative** (index direction when captured = 0°) · **movement relative to the START position** along **fixed screen axes** (square axis-aligned)
 - [x] ⚡ Power split: **✌️ = power off**, **🤘 rock sign = power on** (each held 0.3 s, 1 s cooldown; repeating the current state is a no-op)
